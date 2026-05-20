@@ -27,7 +27,6 @@ export default function GraficaAhorros({ userId }: Props) {
       const q = query(transaccionesRef, where('userId', '==', userId))
       const snapshot = await getDocs(q)
 
-      // Procesar datos por mes
       const porMes: { [key: string]: { ingresos: number; gastos: number } } = {}
       const porCategoria: { [key: string]: number } = {}
 
@@ -44,14 +43,11 @@ export default function GraficaAhorros({ userId }: Props) {
           porMes[mesKey].ingresos += Number(data.monto)
         } else {
           porMes[mesKey].gastos += Number(data.monto)
-          
-          // Categorías solo de gastos
           const categoria = data.categoria.replace(/[^\w\s]/gi, '').trim()
           porCategoria[categoria] = (porCategoria[categoria] || 0) + Number(data.monto)
         }
       })
 
-      // Convertir a arrays
       const mesesOrdenados = Object.keys(porMes).sort()
       const dataGrafica = mesesOrdenados.slice(-6).map(mes => {
         const [year, month] = mes.split('-')
@@ -93,7 +89,7 @@ export default function GraficaAhorros({ userId }: Props) {
       <div className="card text-center py-12">
         <TrendingUp className="w-16 h-16 mx-auto mb-4 text-gray-400" />
         <p className="text-gray-500 dark:text-gray-400">
-          Registra más transacciones para ver tus gráficas 📊
+          Registra más transacciones para ver tus gráficas
         </p>
       </div>
     )
@@ -101,7 +97,6 @@ export default function GraficaAhorros({ userId }: Props) {
 
   return (
     <div className="space-y-6">
-      {/* Gráfica de Barras - Ingresos vs Gastos */}
       <div className="card">
         <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4">
           📊 Ingresos vs Gastos (Últimos 6 meses)
@@ -111,21 +106,14 @@ export default function GraficaAhorros({ userId }: Props) {
             <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
             <XAxis dataKey="mes" />
             <YAxis />
-            <Tooltip 
-              contentStyle={{ 
-                backgroundColor: 'rgba(255, 255, 255, 0.95)', 
-                border: '1px solid #e5e7eb',
-                borderRadius: '8px'
-              }}
-            />
+            <Tooltip />
             <Legend />
-            <Bar dataKey="ingresos" fill="#10b981" name="Ingresos" radius={[8, 8, 0, 0]} />
-            <Bar dataKey="gastos" fill="#ef4444" name="Gastos" radius={[8, 8, 0, 0]} />
+            <Bar dataKey="ingresos" fill="#10b981" name="Ingresos" />
+            <Bar dataKey="gastos" fill="#ef4444" name="Gastos" />
           </BarChart>
         </ResponsiveContainer>
       </div>
 
-      {/* Gráfica Circular - Gastos por Categoría */}
       {dataCategorias.length > 0 && (
         <div className="card">
           <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4">
@@ -138,23 +126,17 @@ export default function GraficaAhorros({ userId }: Props) {
                 cx="50%"
                 cy="50%"
                 labelLine={false}
-                label={({ nombre, percent }) => `${nombre} ${(percent * 100).toFixed(0)}%`}
                 outerRadius={100}
                 fill="#8884d8"
                 dataKey="valor"
+                label
               >
                 {dataCategorias.map((entry, index) => (
                   <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                 ))}
               </Pie>
-              <Tooltip 
-                formatter={(value: number) => `$${value.toFixed(2)}`}
-                contentStyle={{ 
-                  backgroundColor: 'rgba(255, 255, 255, 0.95)', 
-                  border: '1px solid #e5e7eb',
-                  borderRadius: '8px'
-                }}
-              />
+              <Tooltip />
+              <Legend />
             </PieChart>
           </ResponsiveContainer>
         </div>
